@@ -319,6 +319,9 @@ func Join(ctl string, apps []string, subnet netip.Prefix) (*Virtual, error) {
 	if err := v.wire(); err != nil {
 		return nil, err
 	}
+	if err := ownRoot(filepath.Dir(ctl)); err != nil {
+		v.warnings = append(v.warnings, fmt.Sprintf("!! root of the private network: %v", err))
+	}
 	// DNS goes through the same way out, provided the apps look for it inside. Without this mount,
 	// they keep the machine's resolv.conf: it works if it carries an address reachable from
 	// outside, not if it points to a local resolver.

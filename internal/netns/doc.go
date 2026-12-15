@@ -14,6 +14,17 @@
 // and it is the gatekeeper that resolves them — from the normal world, where the machine's whole
 // resolution stack lives, VPN included.
 //
+// # The root
+//
+// In the user namespace, everything the machine's root owns shows up as nobody, / first. The
+// supervisor therefore gives the namespace a root of its own, a tmpfs where each entry of the
+// machine's / comes back bound as it is, and a /tmp of its own: / and /tmp then belong to the
+// namespace's root, which is the user. Without it nx, from version 24, refuses every folder for
+// its sockets, for not belonging to the user or to root.
+//
+// The apps do not see the machine's /tmp: only the control directory and the X11 sockets come back
+// into theirs. A handover keeps it, since it lives in the mount namespace and not in the process.
+//
 // # The way out
 //
 // The packets the apps send outside go up into the TUN, are handled by a userspace TCP/IP stack
