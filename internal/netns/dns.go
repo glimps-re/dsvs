@@ -167,10 +167,7 @@ func privateResolv(dir string, gateway netip.Addr) error {
 	if err := os.WriteFile(path, []byte(private.String()), 0o644); err != nil {
 		return err
 	}
-	// The mount must not propagate up to the host: the namespace's root goes private first.
-	if err := unix.Mount("", "/", "", unix.MS_REC|unix.MS_PRIVATE, ""); err != nil {
-		return fmt.Errorf("private root: %w", err)
-	}
+	// ownRoot made the namespace's root private: the mount does not propagate up to the host.
 	if err := unix.Mount(path, resolvConf, "", unix.MS_BIND, ""); err != nil {
 		return fmt.Errorf("mounting %s: %w", resolvConf, err)
 	}
